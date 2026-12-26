@@ -12,31 +12,37 @@
          sitemap.xml to match. -->
     <link rel="canonical" href="https://example.com/" />
 
-    <title>Dr. Gouri Ashok Gargate | IIT Kharagpur</title>
+    <title>Dr. Gouri Ashok Gargate | Assistant Professor, RGSOIPL, IIT Kharagpur</title>
     <meta name="author" content="Gouri Ashok Gargate" />
     <meta
       name="description"
-      content="Academic and research profile of Dr. Gouri Ashok Gargate, Assistant Professor, Rajiv Gandhi School of Intellectual Property Law, Indian Institute of Technology Kharagpur."
+      content="Academic and research profile of Dr. Gouri Ashok Gargate, Assistant Professor at the Rajiv Gandhi School of Intellectual Property Law, Indian Institute of Technology Kharagpur. Research in intellectual property law, IP management, IP audit and valuation, technology transfer, and innovation."
     />
     <meta
       name="keywords"
       content="Gouri Ashok Gargate, Gouri Gargate, IIT Kharagpur, Intellectual Property Law, IP Management, Technology Transfer, IP Valuation, IP Audit, Traditional Knowledge, Competition Law, Patent Pools, AI and Intellectual Property"
     />
 
-    <meta property="og:title" content="Dr. Gouri Ashok Gargate | IIT Kharagpur" />
+    <meta
+      property="og:title"
+      content="Dr. Gouri Ashok Gargate | Assistant Professor, RGSOIPL, IIT Kharagpur"
+    />
     <meta
       property="og:description"
-      content="Academic and research profile of Dr. Gouri Ashok Gargate, Assistant Professor, Rajiv Gandhi School of Intellectual Property Law, Indian Institute of Technology Kharagpur."
+      content="Academic and research profile of Dr. Gouri Ashok Gargate, Assistant Professor at the Rajiv Gandhi School of Intellectual Property Law, Indian Institute of Technology Kharagpur. Research in intellectual property law, IP management, IP audit and valuation, technology transfer, and innovation."
     />
     <meta property="og:type" content="profile" />
     <meta property="og:url" content="https://example.com/" />
-    <meta property="og:site_name" content="Gouri Ashok Gargate" />
+    <meta property="og:site_name" content="Dr. Gouri Ashok Gargate" />
     <meta property="og:locale" content="en_IN" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Dr. Gouri Ashok Gargate | IIT Kharagpur" />
+    <meta
+      name="twitter:title"
+      content="Dr. Gouri Ashok Gargate | Assistant Professor, RGSOIPL, IIT Kharagpur"
+    />
     <meta
       name="twitter:description"
-      content="Academic and research profile of Dr. Gouri Ashok Gargate, Assistant Professor, Rajiv Gandhi School of Intellectual Property Law, Indian Institute of Technology Kharagpur."
+      content="Academic and research profile of Dr. Gouri Ashok Gargate, Assistant Professor at the Rajiv Gandhi School of Intellectual Property Law, Indian Institute of Technology Kharagpur."
     />
 
     <script type="application/ld+json">
@@ -88,15 +94,6 @@
     <link rel="stylesheet" href="./css/responsive.css" />
     <link rel="stylesheet" href="./css/animations.css" />
     <link rel="icon" href="./assets/favicon.ico" type="image/x-icon" />
-
-    <!-- The ecosystem flow starts hidden and is revealed by JS; show it if JS is off. -->
-    <noscript>
-      <style>
-        .flow-step {
-          opacity: 1;
-        }
-      </style>
-    </noscript>
   </head>
 
   <body>
@@ -174,7 +171,7 @@
             </div>
 
             <figure class="hero-figure">
-              <div class="portrait-placeholder" id="portrait">
+              <div class="portrait-frame" id="portrait">
                 <span class="portrait-initials" aria-hidden="true">GAG</span>
                 <span class="eyebrow portrait-note">Portrait — to be added</span>
               </div>
@@ -280,13 +277,25 @@
 
             <div class="pub-controls">
               <div class="pub-filters" role="tablist" aria-label="Publication type" id="pub-filters"></div>
-              <label class="sr-only" for="pub-search">Search publications</label>
-            <input
-                type="search"
-                id="pub-search"
-                class="pub-search"
-                placeholder="Search title, author, venue…"
-              />
+              <div class="pub-search-wrap">
+                <label class="sr-only" for="pub-search">Search publications</label>
+                <input
+                  type="search"
+                  id="pub-search"
+                  class="pub-search"
+                  placeholder="Search title, author, venue…"
+                  autocomplete="off"
+                />
+                <button
+                  type="button"
+                  id="pub-search-clear"
+                  class="pub-search-clear"
+                  aria-label="Clear search"
+                  hidden
+                >
+                  ×
+                </button>
+              </div>
             </div>
 
             <ol class="pub-list" id="pub-list"></ol>
@@ -313,8 +322,15 @@
 
             <ol class="conf-list" id="conf-list"></ol>
 
-            <button type="button" class="conf-toggle" id="conf-toggle" aria-expanded="false">
-              Show all 14 contributions
+            <button
+              type="button"
+              class="conf-toggle"
+              id="conf-toggle"
+              aria-expanded="false"
+              aria-controls="conf-list"
+            >
+              <span class="conf-toggle-label">Show all 14 contributions</span>
+              <span class="conf-toggle-icon" aria-hidden="true">↓</span>
             </button>
           </div>
         </section>
@@ -332,15 +348,17 @@
             </div>
 
             <div class="books-grid">
-              <div>
+              <div class="books-col">
                 <h3 class="sub-head mb-4 primary">Books</h3>
-                <ul class="books-list" id="books-list"></ul>
-
-                <h3 class="sub-head mb-4 mt-10 primary">Patent</h3>
-                <p class="patent-line">IP System <span class="patent-year">· 2024</span></p>
+                <ul class="citation-list" id="books-list"></ul>
               </div>
 
-              <div class="books-wide">
+              <div class="books-col">
+                <h3 class="sub-head mb-4 primary">Patent</h3>
+                <ul class="citation-list" id="patent-list"></ul>
+              </div>
+
+              <div class="books-col books-col--wide">
                 <h3 class="sub-head mb-4 primary">Educational packages</h3>
                 <ul class="edu-list" id="edu-list"></ul>
               </div>
@@ -442,17 +460,30 @@
 
             <div class="contact-grid">
               <div>
+                <p class="eyebrow mb-3">Email</p>
                 <a href="mailto:gouri@rgsoipl.iitkgp.ac.in" class="contact-email"
                   >gouri@rgsoipl.iitkgp.ac.in</a
                 >
                 <div class="contact-actions">
                   <a href="mailto:gouri@rgsoipl.iitkgp.ac.in" class="btn-solid">Send Email</a>
+                  <button
+                    type="button"
+                    class="btn-copy"
+                    id="copy-email"
+                    data-email="gouri@rgsoipl.iitkgp.ac.in"
+                  >
+                    Copy email
+                  </button>
+                  <span class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></span>
                 </div>
               </div>
-              <address class="contact-address">
-                Rajiv Gandhi School of Intellectual Property Law<br>Indian Institute of Technology
-                Kharagpur<br>Kharagpur, West Bengal, India – 721302
-              </address>
+              <div>
+                <p class="eyebrow mb-3">Office</p>
+                <address class="contact-address">
+                  Rajiv Gandhi School of Intellectual Property Law<br>Indian Institute of Technology
+                  Kharagpur<br>Kharagpur, West Bengal, India – 721302
+                </address>
+              </div>
             </div>
           </div>
         </section>

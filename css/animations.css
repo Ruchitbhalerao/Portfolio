@@ -1,12 +1,13 @@
 /* ==========================================================================
-   animations.css — scroll-triggered reveal used by the research ecosystem
-   flow, reproduced from the original keyframes and reduced-motion guard.
+   animations.css — progressive-enhancement motion only.
+   All content is visible by default (opacity: 1 in style.css); these keyframes
+   never gate visibility on JavaScript or IntersectionObserver.
    ========================================================================== */
 
 @keyframes flow-in {
   from {
-    opacity: 0;
-    transform: translateY(8px);
+    opacity: 0.55;
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -14,24 +15,38 @@
   }
 }
 
-/* Steps stay invisible until the IntersectionObserver in js/components.js
-   adds .flow-visible to the list. */
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Staggered, non-blocking reveal when the research ecosystem enters view. */
 .flow.flow-visible .flow-step {
-  animation: flow-in 0.7s ease-out forwards;
+  animation: flow-in 0.55s ease-out both;
   animation-delay: var(--flow-delay, 0ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* No animated scrolling either. */
   html {
     scroll-behavior: auto;
   }
 
-  .flow-step {
-    opacity: 1;
+  .flow.flow-visible .flow-step,
+  .nav-mobile {
+    animation: none;
   }
 
-  .flow.flow-visible .flow-step {
-    animation: none;
+  .conf-item.is-extra,
+  .conf-list:not(.is-expanded) .conf-item.is-extra,
+  .site-header,
+  .pub-search-wrap,
+  .conf-toggle-icon {
+    transition: none;
   }
 }

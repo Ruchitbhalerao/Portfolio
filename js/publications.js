@@ -13,6 +13,7 @@
   function init() {
     var filtersEl = document.getElementById("pub-filters");
     var searchEl = document.getElementById("pub-search");
+    var clearEl = document.getElementById("pub-search-clear");
     var listEl = document.getElementById("pub-list");
     if (!filtersEl || !listEl) return;
 
@@ -31,23 +32,56 @@
       );
     }).join("");
 
+    function setFilter(value) {
+      state.filter = value;
+      Array.prototype.forEach.call(filtersEl.querySelectorAll("[data-filter]"), function (b) {
+        b.setAttribute("aria-selected", b.getAttribute("data-filter") === value ? "true" : "false");
+      });
+    }
+
+    function syncClear() {
+      if (clearEl) clearEl.hidden = state.q.length === 0;
+    }
+
     filtersEl.addEventListener("click", function (event) {
       var btn = event.target.closest("[data-filter]");
       if (!btn) return;
-      state.filter = btn.getAttribute("data-filter");
-      Array.prototype.forEach.call(filtersEl.querySelectorAll("[data-filter]"), function (b) {
-        b.setAttribute("aria-selected", b === btn ? "true" : "false");
-      });
+      setFilter(btn.getAttribute("data-filter"));
       draw();
     });
 
-    /* Search box */
+    /* Search box and its clear/reset affordance */
     if (searchEl) {
       searchEl.addEventListener("input", function () {
         state.q = searchEl.value;
+        syncClear();
         draw();
       });
+
+      /* Escape clears an active query without losing the selected filter. */
+      searchEl.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && state.q) {
+          event.preventDefault();
+          clearSearch();
+        }
+      });
     }
+
+    function clearSearch() {
+      state.q = "";
+      if (searchEl) searchEl.value = "";
+      syncClear();
+      draw();
+      if (searchEl) searchEl.focus();
+    }
+
+    if (clearEl) clearEl.addEventListener("click", clearSearch);
+
+    listEl.addEventListener("click", function (event) {
+      if (!event.target.closest("[data-pub-reset]")) return;
+      setFilter("All");
+      clearSearch();
+    });
 
     function draw() {
       var t = state.q.toLowerCase();
@@ -65,13 +99,18 @@
 
       if (list.length === 0) {
         listEl.innerHTML =
-          '<li class="pub-empty">No publications match. More entries will be added.</li>';
+          '<li class="pub-empty">' +
+          '<p class="pub-empty-title">No publications match</p>' +
+          '<p class="pub-empty-note">Try a different keyword or publication type.</p>' +
+          '<button type="button" class="pub-reset" data-pub-reset>Clear search &amp; filters</button>' +
+          "</li>";
         return;
       }
 
       listEl.innerHTML = list.map(renderItem).join("");
     }
 
+    syncClear();
     draw();
   }
 

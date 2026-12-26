@@ -57,12 +57,13 @@
     );
   }
 
-  /* Replaces the dashed placeholder tile with the real portrait. */
+  /* Drops the real portrait into the editorial frame, keeping the monogram
+     placeholder as a graceful fallback if the asset is missing or fails. */
   function renderPortrait() {
     var P = D.professorProfile;
     if (!P.portraitUrl) return;
-    var holder = document.getElementById("portrait");
-    if (!holder) return;
+    var frame = document.getElementById("portrait");
+    if (!frame) return;
     var img = document.createElement("img");
     img.className = "portrait-img";
     img.src = P.portraitUrl;
@@ -71,7 +72,15 @@
     img.height = 402;
     img.decoding = "async";
     img.fetchPriority = "high";
-    holder.parentNode.replaceChild(img, holder);
+    img.addEventListener("error", function () {
+      img.remove();
+      frame.classList.remove("has-image");
+    });
+    img.addEventListener("load", function () {
+      frame.classList.add("has-image");
+    });
+    frame.appendChild(img);
+    if (img.complete && img.naturalWidth > 0) frame.classList.add("has-image");
   }
 
   /* cvUrl is null in the data; keep both CTA slots in sync. */
@@ -249,63 +258,106 @@
     var toggle = document.getElementById("conf-toggle");
     if (!list) return;
 
-    var showAll = false;
+    var INITIAL_COUNT = 6;
+    var expanded = false;
+    var label = toggle ? toggle.querySelector(".conf-toggle-label") : null;
 
-    function draw() {
-      var visible = showAll ? D.conferences : D.conferences.slice(0, 6);
+    list.innerHTML = D.conferences
+      .map(function (c, i) {
+        var meta = c.year + (c.venue ? " · " + esc(c.venue) : "");
+        return (
+          '<li class="conf-item' +
+          (i >= INITIAL_COUNT ? " is-extra" : "") +
+          '">' +
+          '<span class="conf-dot" aria-hidden="true"></span>' +
+          '<p class="conf-meta">' +
+          meta +
+          "</p>" +
+          '<p class="conf-title">' +
+          esc(c.title) +
+          "</p>" +
+          "</li>"
+        );
+      })
+      .join("");
 
-      list.innerHTML = visible
-        .map(function (c) {
-          var meta = c.year + (c.venue ? " · " + esc(c.venue) : "");
-          return (
-            '<li class="conf-item">' +
-            '<span class="conf-dot" aria-hidden="true"></span>' +
-            '<p class="conf-meta">' +
-            meta +
-            "</p>" +
-            '<p class="conf-title">' +
-            esc(c.title) +
-            "</p>" +
-            "</li>"
-          );
-        })
-        .join("");
+    var extras = Array.prototype.slice.call(list.querySelectorAll(".conf-item.is-extra"));
 
-      if (toggle) {
-        toggle.setAttribute("aria-expanded", showAll ? "true" : "false");
-        toggle.textContent = showAll
+    /* Measure each collapsed item's natural height so max-height transitions
+       reveal and collapse exactly at the content boundary. */
+    function measure() {
+      var wasExpanded = list.classList.contains("is-expanded");
+      list.classList.add("is-expanded", "is-measuring");
+      extras.forEach(function (item) {
+        item.style.setProperty("--conf-h", item.scrollHeight + "px");
+      });
+      list.classList.remove("is-measuring");
+      if (!wasExpanded) list.classList.remove("is-expanded");
+    }
+
+    function setExpanded(next) {
+      expanded = next;
+      list.classList.toggle("is-expanded", expanded);
+      if (toggle) toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+      if (label) {
+        label.textContent = expanded
           ? "Show fewer"
           : "Show all " + D.conferences.length + " contributions";
       }
-    }
-
-    if (toggle) {
-      toggle.addEventListener("click", function () {
-        showAll = !showAll;
-        draw();
+      extras.forEach(function (item) {
+        item.setAttribute("aria-hidden", expanded ? "false" : "true");
       });
     }
 
-    draw();
+    measure();
+    setExpanded(false);
+
+    if (toggle) {
+      toggle.addEventListener("click", function () {
+        setExpanded(!expanded);
+      });
+    }
+
+    global.addEventListener("resize", measure);
   }
 
   /* --- books & educational resources -------------------------------------- */
+
+  function citationItem(item, type) {
+    return (
+      '<li class="citation-item">' +
+      '<p class="citation-title">' +
+      esc(item.title) +
+      "</p>" +
+      '<p class="citation-meta"><span class="citation-year">' +
+      esc(item.year) +
+      '</span><span class="citation-sep" aria-hidden="true">·</span>' +
+      '<span class="citation-type">' +
+      esc(type) +
+      "</span></p>" +
+      "</li>"
+    );
+  }
 
   function renderBooks() {
     setHTML(
       "books-list",
       D.books
         .map(function (b) {
-          return (
-            "<li>" +
-            '<p class="book-title">' +
-            esc(b.title) +
-            "</p>" +
-            '<p class="book-year">' +
-            esc(b.year) +
-            "</p>" +
-            "</li>"
-          );
+          return citationItem(b, "Book");
+        })
+        .join(""),
+    );
+
+    /* The patent citation comes from the same data source as the publication list. */
+    setHTML(
+      "patent-list",
+      D.publications
+        .filter(function (p) {
+          return p.type === "Patent";
+        })
+        .map(function (p) {
+          return citationItem(p, "Patent");
         })
         .join(""),
     );
@@ -315,11 +367,12 @@
       D.educationalPackages
         .map(function (e) {
           return (
-            '<li class="edu-item"><span>' +
+            '<li class="edu-item"><span class="edu-title">' +
             esc(e.title) +
-            '</span><span class="edu-year">' +
+            '</span><span class="edu-meta"><span class="edu-year">' +
             esc(e.year) +
-            "</span></li>"
+            '</span><span class="citation-sep" aria-hidden="true">·</span>' +
+            '<span class="citation-type">Educational Package</span></span></li>'
           );
         })
         .join(""),
