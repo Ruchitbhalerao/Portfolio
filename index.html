@@ -218,6 +218,24 @@
           </div>
         </section>
 
+        <!-- ==================== Professional experience ================== -->
+        <section id="experience" class="section">
+          <div class="container">
+            <div class="section-head">
+              <p class="eyebrow section-eyebrow">Professional Experience</p>
+              <div>
+                <h2 class="section-title">Professional Experience &amp; Expertise</h2>
+                <p class="section-subtitle">
+                  IP Associate, Information Scientist, Consultant &amp; Researcher — providing
+                  state-of-the-art scenario across the innovation lifecycle.
+                </p>
+              </div>
+            </div>
+
+            <ul class="experience-list" id="experience-list"></ul>
+          </div>
+        </section>
+
         <!-- ========================== Research ========================== -->
         <section id="research" class="section is-muted">
           <div class="container">
@@ -399,9 +417,62 @@
 
             <ul class="course-grid" id="course-list"></ul>
 
-            <a href="https://nptel.ac.in" target="_blank" rel="noreferrer" class="btn-solid mt-8"
-              >Explore Courses</a
-            >
+            <a href="#nptel-courses-block" class="btn-solid mt-8">Explore Courses</a>
+
+            <div class="teaching-details" id="nptel-courses-block">
+              <div class="teaching-block">
+                <h3 class="sub-head primary">NPTEL &amp; SWAYAM online courses</h3>
+                <p class="teaching-note" id="nptel-reach"></p>
+                <ul class="detail-list" id="nptel-courses"></ul>
+              </div>
+
+              <div class="teaching-block">
+                <h3 class="sub-head primary">Teaching subjects</h3>
+                <ul class="theme-list" id="teaching-subjects"></ul>
+              </div>
+
+              <div class="teaching-block">
+                <h3 class="sub-head primary">Books &amp; certificate courses on IP</h3>
+                <ul class="detail-list" id="certificate-courses"></ul>
+              </div>
+
+              <div class="teaching-block">
+                <h3 class="sub-head primary">Video lectures</h3>
+                <ul class="video-list" id="video-list"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================ Invited talks & workshops ================== -->
+        <section id="engagement" class="section">
+          <div class="container">
+            <div class="section-head">
+              <p class="eyebrow section-eyebrow">Academic Engagement</p>
+              <div>
+                <h2 class="section-title">Invited Talks, Workshops &amp; Conference Organisation</h2>
+                <p class="section-subtitle">
+                  Teaching &amp; 100 + invited talks in industry meets, conferences and FDPs;
+                  20 + workshops on IP; IP conference organisation.
+                </p>
+              </div>
+            </div>
+
+            <div class="engagement-grid">
+              <div>
+                <h3 class="sub-head mb-4 primary">Invited talks — select topics</h3>
+                <ul class="theme-list" id="invited-topics"></ul>
+              </div>
+              <div>
+                <h3 class="sub-head mb-4 primary">Workshops on IP</h3>
+                <ul class="detail-list" id="workshop-list"></ul>
+              </div>
+            </div>
+
+            <div class="engagement-conferences">
+              <h3 class="sub-head mb-4 primary">IP conference organisations</h3>
+              <ul class="detail-list" id="conference-org-list"></ul>
+            </div>
           </div>
         </section>
 
@@ -444,6 +515,35 @@
             </div>
 
             <ul class="profile-grid" id="profile-list"></ul>
+          </div>
+        </section>
+
+        <!-- ========================= Testimonials ======================== -->
+        <section id="testimonials" class="section">
+          <div class="container">
+            <div class="section-head">
+              <p class="eyebrow section-eyebrow">Participant Feedback</p>
+              <div>
+                <h2 class="section-title">Testimonials</h2>
+                <p class="section-subtitle">
+                  Reflections from faculty, students, researchers and IP professionals who
+                  participated in the workshops and online courses.
+                </p>
+              </div>
+            </div>
+
+            <ul class="testimonial-list" id="testimonial-list"></ul>
+
+            <button
+              type="button"
+              class="conf-toggle testimonial-toggle"
+              id="testimonial-toggle"
+              aria-expanded="false"
+              aria-controls="testimonial-list"
+            >
+              <span class="conf-toggle-label">Show all testimonials</span>
+              <span class="conf-toggle-icon" aria-hidden="true">↓</span>
+            </button>
           </div>
         </section>
 
@@ -499,11 +599,14 @@
           </div>
 
           <nav aria-label="Footer" class="footer-nav">
+            <a href="#experience">Experience</a>
             <a href="#research">Research</a>
             <a href="#publications">Publications</a>
             <a href="#teaching">Teaching</a>
+            <a href="#engagement">Invited Talks &amp; Workshops</a>
             <a href="#students">Students</a>
             <a href="#profiles">Academic Profiles</a>
+            <a href="#testimonials">Testimonials</a>
             <a href="#contact">Contact</a>
           </nav>
 

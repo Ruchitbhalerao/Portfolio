@@ -74,6 +74,10 @@
     C.renderStudents();
     C.renderAwards();
     C.renderProfiles();
+    C.renderExperience();
+    C.renderTeachingDetails();
+    C.renderEngagement();
+    C.renderTestimonials();
 
     window.Navigation.init();
     setupCopyEmail();

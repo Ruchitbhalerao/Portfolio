@@ -134,7 +134,7 @@
       "themes-list",
       P.themes
         .map(function (x) {
-          return '<li><span class="theme-mark">§</span>' + esc(x) + "</li>";
+          return '<li><span class="theme-mark" aria-hidden="true">◆</span>' + esc(x) + "</li>";
         })
         .join(""),
     );
@@ -413,7 +413,8 @@
       "course-list",
       D.courses
         .map(function (c) {
-          var platform = c.platform ? '<p class="eyebrow course-platform">' + esc(c.platform) + "</p>" : "";
+          var meta = [c.platform, c.years].filter(Boolean).join(" · ");
+          var platform = meta ? '<p class="eyebrow course-platform">' + esc(meta) + "</p>" : "";
           return '<li class="course-card"><h3>' + esc(c.title) + "</h3>" + platform + "</li>";
         })
         .join(""),
@@ -496,6 +497,180 @@
     );
   }
 
+  /* --- integrated document content ---------------------------------------- */
+
+  function detailItem(title, meta, text, url) {
+    return (
+      '<li class="detail-item">' +
+      (title ? '<h4 class="detail-title">' + esc(title) + "</h4>" : "") +
+      (meta ? '<p class="detail-meta">' + esc(meta) + "</p>" : "") +
+      (text ? '<p class="detail-text">' + esc(text) + "</p>" : "") +
+      (url
+        ? '<p class="detail-link"><a class="link-accent" href="' +
+          esc(url) +
+          '" target="_blank" rel="noreferrer">View course ↗</a></p>'
+        : "") +
+      "</li>"
+    );
+  }
+
+  function renderExperience() {
+    setHTML(
+      "experience-list",
+      D.professionalExperience
+        .map(function (e) {
+          return (
+            '<li class="experience-item">' +
+            '<div class="experience-head">' +
+            "<h3>" +
+            esc(e.role) +
+            "</h3>" +
+            '<p class="experience-focus">' +
+            esc(e.focus) +
+            "</p>" +
+            "</div>" +
+            '<ul class="experience-points">' +
+            e.points
+              .map(function (p) {
+                return "<li>" + esc(p) + "</li>";
+              })
+              .join("") +
+            "</ul>" +
+            "</li>"
+          );
+        })
+        .join(""),
+    );
+  }
+
+  function renderTeachingDetails() {
+    setHTML("nptel-reach", D.nptelReach);
+
+    setHTML(
+      "nptel-courses",
+      D.nptelCourses
+        .map(function (c) {
+          return detailItem(c.title, c.years, c.text, c.url);
+        })
+        .join(""),
+    );
+
+    setHTML(
+      "teaching-subjects",
+      D.teachingSubjects
+        .map(function (s) {
+          return '<li><span class="theme-mark" aria-hidden="true">◆</span>' + esc(s) + "</li>";
+        })
+        .join(""),
+    );
+
+    setHTML(
+      "certificate-courses",
+      D.certificateCourses
+        .map(function (c) {
+          return detailItem(c.code, "", c.title);
+        })
+        .join(""),
+    );
+
+    setHTML(
+      "video-list",
+      D.videoLectures
+        .map(function (v) {
+          return (
+            '<li><a class="video-link" href="' +
+            esc(v.url) +
+            '" target="_blank" rel="noreferrer">' +
+            "<span>" +
+            esc(v.title) +
+            '</span><span class="profile-arrow" aria-hidden="true">↗</span></a></li>'
+          );
+        })
+        .join(""),
+    );
+  }
+
+  function renderEngagement() {
+    setHTML(
+      "invited-topics",
+      D.invitedTalkTopics
+        .map(function (t) {
+          return '<li><span class="theme-mark" aria-hidden="true">◆</span>' + esc(t) + "</li>";
+        })
+        .join(""),
+    );
+
+    setHTML(
+      "workshop-list",
+      D.workshops
+        .map(function (w) {
+          return detailItem(w.title, "", w.text);
+        })
+        .join(""),
+    );
+
+    setHTML(
+      "conference-org-list",
+      D.conferenceOrganisations
+        .map(function (c) {
+          return detailItem(c.title, "", c.text);
+        })
+        .join(""),
+    );
+  }
+
+  function renderTestimonials() {
+    var list = document.getElementById("testimonial-list");
+    var toggle = document.getElementById("testimonial-toggle");
+    if (!list) return;
+
+    var INITIAL_COUNT = 6;
+
+    list.innerHTML = D.testimonials
+      .map(function (t, i) {
+        var meta = [t.role !== "Others" ? t.role : "", t.institution, t.state]
+          .filter(function (x) {
+            return x && x !== "NA";
+          })
+          .join(" · ");
+        return (
+          '<li class="testimonial-item' +
+          (i >= INITIAL_COUNT ? " is-extra" : "") +
+          '"' +
+          (i >= INITIAL_COUNT ? " hidden" : "") +
+          ">" +
+          '<blockquote class="testimonial-quote">“' +
+          esc(t.quote) +
+          '”</blockquote>' +
+          '<p class="testimonial-by"><span class="testimonial-name">' +
+          esc(t.name) +
+          "</span>" +
+          (meta ? '<span class="testimonial-meta">' + esc(meta) + "</span>" : "") +
+          "</p>" +
+          "</li>"
+        );
+      })
+      .join("");
+
+    var extras = Array.prototype.slice.call(list.querySelectorAll(".testimonial-item.is-extra"));
+    var label = toggle ? toggle.querySelector(".conf-toggle-label") : null;
+
+    if (toggle) {
+      toggle.addEventListener("click", function () {
+        var expanded = toggle.getAttribute("aria-expanded") !== "true";
+        toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+        if (label) {
+          label.textContent = expanded
+            ? "Show fewer"
+            : "Show all " + D.testimonials.length + " testimonials";
+        }
+        extras.forEach(function (item) {
+          item.hidden = !expanded;
+        });
+      });
+    }
+  }
+
   global.Components = {
     esc: esc,
     pad2: pad2,
@@ -514,5 +689,9 @@
     renderStudents: renderStudents,
     renderAwards: renderAwards,
     renderProfiles: renderProfiles,
+    renderExperience: renderExperience,
+    renderTeachingDetails: renderTeachingDetails,
+    renderEngagement: renderEngagement,
+    renderTestimonials: renderTestimonials,
   };
 })(window);
